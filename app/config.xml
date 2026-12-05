@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<widget xmlns="http://www.w3.org/ns/widgets" xmlns:tizen="http://tizen.org/ns/widgets" id="http://itsjustdeepred.github.io/FrigateViewer" version="0.1.0" viewmodes="maximized">
+    <tizen:application id="FrgtView01.FrigateViewer" package="FrgtView01" required_version="3.0"/>
+    <author>itsjustdeepred</author>
+    <content src="index.html"/>
+    <feature name="http://tizen.org/feature/screen.size.all"/>
+    <icon src="icon.png"/>
+    <name>Frigate Viewer</name>
+    <tizen:privilege name="http://tizen.org/privilege/internet"/>
+    <tizen:privilege name="http://tizen.org/privilege/tv.inputdevice"/>
+    <tizen:profile name="tv-samsung"/>
+    <tizen:setting screen-orientation="landscape" context-menu="disable" background-support="disable" encryption="disable" install-location="auto" hwkey-event="enable"/>
+    <access origin="*" subdomains="true"/>
+    <tizen:content-security-policy>default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self' data:; img-src * data: blob:; media-src * blob:; connect-src * ws: wss:</tizen:content-security-policy>
+</widget>

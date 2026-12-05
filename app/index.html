@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self' data:; img-src * data: blob:; media-src * blob:; connect-src * ws: wss:">
+<meta name="viewport" content="width=1920,user-scalable=no">
+<title>Frigate Viewer</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="stage">
+  <div id="bg"></div>
+
+  <div id="main">
+    <nav id="rail">
+      <img id="logo" src="ship.svg" alt="">
+      <div class="nav fc" data-page="live"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="1.6"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.6"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.6"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.6"/></svg><span></span></div>
+      <div class="nav fc" data-page="events"><svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0-6 6c0 5-2 6.5-2 6.5h16S18 14 18 9a6 6 0 0 0-6-6z"/><path d="M10 19.5a2.2 2.2 0 0 0 4 0"/></svg><span></span><b class="dot"></b></div>
+      <div class="nav fc" data-page="saved"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg><span></span></div>
+      <div class="nav fc" data-page="search"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><span></span></div>
+      <div class="nav fc" data-page="timeline"><svg viewBox="0 0 24 24"><path d="M3 12h18"/><path d="M7 8v8M12 5v14M17 9v6"/></svg><span></span></div>
+      <div class="gap"></div>
+      <div class="nav fc" data-act="servers"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></svg><span></span></div>
+    </nav>
+
+    <header id="top">
+      <div id="brand"><span>Frigate Viewer</span><em id="status"><i></i><b></b></em></div>
+      <div id="chips"></div>
+      <div id="clock"></div>
+    </header>
+
+    <div id="view">
+      <div class="page" id="pg-live"><div class="pscroll"><div id="grid"></div></div></div>
+      <div class="page" id="pg-events"><div class="pscroll">
+        <div class="bar"><div class="tabs" id="evtabs"></div><div class="aside" id="evsum"></div></div>
+        <div class="cards" id="evlist"></div>
+      </div></div>
+      <div class="page" id="pg-saved"><div class="pscroll">
+        <div class="bar"><div class="tabs" id="svtabs"></div></div>
+        <div class="cards" id="svlist"></div>
+      </div></div>
+      <div class="page" id="pg-search"><div class="pscroll">
+        <div class="field wide fc" data-in="fQuery" id="qfield"><label id="lQuery"></label><input id="fQuery" type="text" autocomplete="off" spellcheck="false"></div>
+        <div class="tabs objs" id="objs"></div>
+        <div class="aside" id="srinfo"></div>
+        <div class="cards" id="srlist"></div>
+      </div></div>
+      <div class="page" id="pg-timeline"><div class="pscroll">
+        <div class="tabs" id="tlcams"></div>
+        <div class="tabs" id="tldays"></div>
+        <div id="tlbar" class="fc"><div id="tlhours"></div><div id="tlmarks"></div><div id="tlcur"><b></b></div></div>
+        <div id="tlticks"></div>
+        <div class="aside" id="tlinfo"></div>
+        <div class="cards" id="tllist"></div>
+      </div></div>
+      <div id="problem"><h3 id="pt"></h3><p id="pm"></p><div class="btns"><div class="btn fc" data-act="retry" id="pRetry"></div><div class="btn fc" data-act="servers" id="pSetup"></div></div></div>
+    </div>
+    <div id="hint"></div>
+  </div>
+
+  <div id="live">
+    <img id="limg" alt="">
+    <video id="lvid" muted playsinline></video>
+    <div id="lbar"><div id="lname"></div><div id="lbadge"></div><div id="lclock"></div></div>
+    <div id="lhint"></div>
+    <div id="lwait"><div class="spin"></div></div>
+  </div>
+
+  <div id="setup">
+    <div id="panel">
+      <div id="ptop"><img src="ship.svg" alt=""><div><h1 id="st"></h1><p id="ss"></p></div></div>
+      <div id="plist"></div>
+      <div id="pform">
+        <div class="field fc" data-in="fName"><label id="lName"></label><input id="fName" type="text" autocomplete="off" spellcheck="false"></div>
+        <div class="field fc" data-in="fUrl"><label id="lUrl"></label><input id="fUrl" type="url" autocomplete="off" spellcheck="false"></div>
+        <div class="field fc" data-in="fUser"><label id="lUser"></label><input id="fUser" type="text" autocomplete="off" spellcheck="false"></div>
+        <div class="field fc" data-in="fPass"><label id="lPass"></label><input id="fPass" type="password" autocomplete="off"></div>
+        <div id="sres"></div>
+        <div class="btns"><div class="btn fc" data-act="test" id="bTest"></div><div class="btn main fc" data-act="save" id="bSave"></div><div class="btn fc" data-act="del" id="bDel"></div><div class="btn fc" data-act="cancel" id="bCancel"></div></div>
+      </div>
+      <p id="shelp"></p>
+    </div>
+  </div>
+</div>
+<script src="i18n.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

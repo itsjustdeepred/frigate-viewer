@@ -1,0 +1,4 @@
+dist/
+local.env
+node_modules/
+dev/demo/
