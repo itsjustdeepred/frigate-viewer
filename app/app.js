@@ -659,9 +659,14 @@ function mse(gen) {
     };
     ws.onclose = function () { if (S.live && S.live.gen === gen && !S.live.clip) toStills(gen); };
   });
+  // Some TVs fire playing before the decoder rejects the first frames.
+  // Keep showing pictures until the viewer chooses a camera again.
+  v.onerror = function () {
+    if (S.live && S.live.ms === ms && v.error && v.error.code === 3) toStills(gen, true);
+  };
   v.onplaying = function () { if (S.live && S.live.gen === gen) { $('live').classList.add('playing'); $('live').classList.remove('waiting'); badge(L.live, true); } };
   v.play().catch(function () { /* starts when the first data comes */ });
-  setTimeout(function () { if (S.live && S.live.gen === gen && S.live.att === att && !$('live').classList.contains('playing')) toStills(gen); }, 8000);
+  setTimeout(function () { if (S.live && S.live.ms === ms && S.live.att === att && !$('live').classList.contains('playing')) toStills(gen); }, 8000);
 }
 // stay near the live edge, and do not let the buffer grow without end
 function trim(v, sb) {
@@ -671,12 +676,13 @@ function trim(v, sb) {
   if (v.paused) v.play().catch(function () {});
   if (end - start > 30 && !sb.updating) { try { sb.remove(start, end - 15); } catch (e) { /* later */ } }
 }
-function toStills(gen) {
+function toStills(gen, noRetry) {
   if (!S.live || S.live.gen !== gen) return;
   closeStream();
   badge(L.stills, false);
   $('live').classList.remove('playing');
   stills(gen);
+  if (noRetry) return;
   // the video is tried again a few times: the TV's decoder may still have been busy with what was playing before
   var l = S.live;
   l.tries = (l.tries || 0) + 1;
