@@ -1,6 +1,7 @@
 // The words, by the TV's language. English when the language is not one of these.
 var T = {
   en: {
+    disabled: "Disabled", decodeError: "This TV could not decode the live video. Try again or choose a different stream.",
     nav: { live: 'Live', events: 'Events', saved: 'Saved', search: 'Search', timeline: 'Timeline', servers: 'Servers' },
     cameras: 'Cameras', live: 'Live', recording: 'Recording', stills: 'Pictures', saved1: 'Export',
     online: 'Connected', offline: 'Not reachable', someDown: function (n) { return n === 1 ? 'One server not reachable' : n + ' servers not reachable'; },
@@ -31,6 +32,7 @@ var T = {
     obj: { person: 'Person', car: 'Car', dog: 'Dog', cat: 'Cat', bicycle: 'Bicycle', motorcycle: 'Motorbike', bird: 'Bird', truck: 'Truck', bus: 'Bus', package: 'Parcel', face: 'Face', license_plate: 'Plate', baby: 'Baby' }
   },
   it: {
+    disabled: "Disattivata", decodeError: "Il TV non ha potuto decodificare il video in diretta. Riprova o scegli un altro flusso.",
     nav: { live: 'Dal vivo', events: 'Eventi', saved: 'Salvati', search: 'Cerca', timeline: 'Timeline', servers: 'Server' },
     cameras: 'Telecamere', live: 'Dal vivo', recording: 'Registrazione', stills: 'Immagini', saved1: 'Esportazione',
     online: 'Collegato', offline: 'Non raggiungibile', someDown: function (n) { return n === 1 ? 'Un server non raggiungibile' : n + ' server non raggiungibili'; },
@@ -61,6 +63,7 @@ var T = {
     obj: { person: 'Persona', car: 'Auto', dog: 'Cane', cat: 'Gatto', bicycle: 'Bici', motorcycle: 'Moto', bird: 'Uccello', truck: 'Camion', bus: 'Autobus', package: 'Pacco', face: 'Volto', license_plate: 'Targa', baby: 'Neonato' }
   },
   es: {
+    disabled: "Desactivada", decodeError: "El televisor no pudo decodificar el vídeo en directo. Vuelve a intentarlo o elige otra transmisión.",
     nav: { live: 'En directo', events: 'Eventos', saved: 'Guardados', search: 'Buscar', timeline: 'Línea de tiempo', servers: 'Servidores' },
     cameras: 'Cámaras', live: 'En directo', recording: 'Grabación', stills: 'Imágenes', saved1: 'Exportación',
     online: 'Conectado', offline: 'Sin conexión', someDown: function (n) { return n === 1 ? 'Un servidor sin conexión' : n + ' servidores sin conexión'; },
@@ -91,6 +94,7 @@ var T = {
     obj: { person: 'Persona', car: 'Coche', dog: 'Perro', cat: 'Gato', bicycle: 'Bici', motorcycle: 'Moto', bird: 'Pájaro', truck: 'Camión', bus: 'Autobús', package: 'Paquete', face: 'Cara', license_plate: 'Matrícula', baby: 'Bebé' }
   },
   fr: {
+    disabled: "Désactivée", decodeError: "Le téléviseur n’a pas pu décoder la vidéo en direct. Réessayez ou choisissez un autre flux.",
     nav: { live: 'En direct', events: 'Événements', saved: 'Enregistrés', search: 'Recherche', timeline: 'Chronologie', servers: 'Serveurs' },
     cameras: 'Caméras', live: 'En direct', recording: 'Enregistrement', stills: 'Images', saved1: 'Export',
     online: 'Connecté', offline: 'Injoignable', someDown: function (n) { return n === 1 ? 'Un serveur injoignable' : n + ' serveurs injoignables'; },
@@ -121,6 +125,7 @@ var T = {
     obj: { person: 'Personne', car: 'Voiture', dog: 'Chien', cat: 'Chat', bicycle: 'Vélo', motorcycle: 'Moto', bird: 'Oiseau', truck: 'Camion', bus: 'Bus', package: 'Colis', face: 'Visage', license_plate: 'Plaque', baby: 'Bébé' }
   },
   pt: {
+    disabled: "Desativada", decodeError: "A TV não conseguiu descodificar o vídeo em direto. Tente novamente ou escolha outra transmissão.",
     nav: { live: 'Em direto', events: 'Eventos', saved: 'Guardados', search: 'Pesquisar', timeline: 'Linha do tempo', servers: 'Servidores' },
     cameras: 'Câmaras', live: 'Em direto', recording: 'Gravação', stills: 'Imagens', saved1: 'Exportação',
     online: 'Ligado', offline: 'Sem ligação', someDown: function (n) { return n === 1 ? 'Um servidor sem ligação' : n + ' servidores sem ligação'; },
@@ -151,6 +156,7 @@ var T = {
     obj: { person: 'Pessoa', car: 'Carro', dog: 'Cão', cat: 'Gato', bicycle: 'Bicicleta', motorcycle: 'Mota', bird: 'Pássaro', truck: 'Camião', bus: 'Autocarro', package: 'Encomenda', face: 'Rosto', license_plate: 'Matrícula', baby: 'Bebé' }
   },
   de: {
+    disabled: "Deaktiviert", decodeError: "Der Fernseher konnte das Livevideo nicht dekodieren. Versuche es erneut oder wähle einen anderen Stream.",
     nav: { live: 'Live', events: 'Ereignisse', saved: 'Gespeichert', search: 'Suche', timeline: 'Zeitleiste', servers: 'Server' },
     cameras: 'Kameras', live: 'Live', recording: 'Aufnahme', stills: 'Standbilder', saved1: 'Export',
     online: 'Verbunden', offline: 'Nicht erreichbar', someDown: function (n) { return n === 1 ? 'Ein Server nicht erreichbar' : n + ' Server nicht erreichbar'; },

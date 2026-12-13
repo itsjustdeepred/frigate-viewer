@@ -233,6 +233,32 @@ function firstOf(p) {
 
 // ---------- the cameras ----------
 function columns(n) { return n <= 1 ? 1 : n <= 4 ? 2 : 3; }
+function liveKey(c) { return JSON.stringify([c.srv, c.name, c.stream]); }
+function disabled(c) { return (S.cfg.failedLive || []).indexOf(liveKey(c)) >= 0; }
+function markDisabled(cam, failed) {
+  var key = liveKey(cam);
+  var keys = (S.cfg.failedLive || []).filter(function (k) { return k !== key; });
+  if (failed) keys.push(key);
+  S.cfg.failedLive = keys;
+  try { store(); } catch (e) { /* keep the state for this session */ }
+  (S.tiles || []).forEach(function (tile) {
+    if (liveKey(tile.cam) === key) tile.el.classList.toggle('disabled', failed);
+  });
+}
+function explainFailure(cam) {
+  if (S.layer === 'live') closeLive();
+  S.failedCam = cam;
+  S.returnFocus = S.focus;
+  S.layer = 'setup'; S.form = null;
+  $('setup').classList.add('on');
+  $('pform').classList.add('hide'); $('plist').classList.remove('hide');
+  $('st').textContent = cam.label;
+  $('ss').textContent = L.decodeError;
+  $('shelp').textContent = '';
+  $('plist').innerHTML = '<div class="btns"><div class="btn fc" data-act="close">' + esc(L.close) +
+    '</div><div class="btn fc" data-act="retryLive">' + esc(L.retry) + '</div></div>';
+  setFocus($('plist').querySelector('.btn'));
+}
 function buildGrid() {
   var g = $('grid'), html = '', i = 0, was = S.focus && S.focus.classList.contains('cam') ? S.focus.dataset.k : null;
   viewServers().forEach(function (s) {
@@ -241,7 +267,7 @@ function buildGrid() {
     if (!cams.length) return;
     html += '<div class="grid" data-css="grid-template-columns:repeat(' + columns(cams.length) + ',1fr)">' + cams.map(function (c, j) {
       var n = i++;
-      return '<div class="cam fc" data-i="' + n + '" data-row="' + Math.floor(j / columns(cams.length)) + '" data-k="' + esc(c.srv + '|' + c.name) + '"><img alt=""><div class="stale"></div>' +
+      return '<div class="cam fc' + (disabled(c) ? ' disabled' : '') + '" data-i="' + n + '" data-row="' + Math.floor(j / columns(cams.length)) + '" data-k="' + esc(c.srv + '|' + c.name) + '"><img alt=""><span class="disabledLabel">' + esc(L.disabled) + '</span><div class="stale"></div>' +
         (n < 9 ? '<div class="num">' + (n + 1) + '</div>' : '') + '<div class="nm">' + esc(c.label) + '</div></div>';
     }).join('') + '</div>';
   });
@@ -605,6 +631,7 @@ function codecs() {
 function openLive(i) {
   if (!S.cams.length) return;
   i = (i + S.cams.length) % S.cams.length;
+  if (disabled(S.cams[i])) return explainFailure(S.cams[i]);
   closeStream();
   var cam = S.cams[i], lv = $('live');
   S.live = { idx: i, cam: cam, srv: server(cam.srv), gen: (S.live ? S.live.gen : 0) + 1 };
@@ -659,9 +686,16 @@ function mse(gen) {
     };
     ws.onclose = function () { if (S.live && S.live.gen === gen && !S.live.clip) toStills(gen); };
   });
+  // Some TVs fire playing before the decoder rejects the first frames.
+  // Keep showing pictures until the viewer closes the player.
+  v.onerror = function () {
+    if (!S.live || S.live.ms !== ms || !v.error || v.error.code !== 3) return;
+    markDisabled(S.live.cam, true);
+    toStills(gen, true);
+  };
   v.onplaying = function () { if (S.live && S.live.gen === gen) { $('live').classList.add('playing'); $('live').classList.remove('waiting'); badge(L.live, true); } };
   v.play().catch(function () { /* starts when the first data comes */ });
-  setTimeout(function () { if (S.live && S.live.gen === gen && S.live.att === att && !$('live').classList.contains('playing')) toStills(gen); }, 8000);
+  setTimeout(function () { if (S.live && S.live.ms === ms && S.live.att === att && !$('live').classList.contains('playing')) toStills(gen); }, 8000);
 }
 // stay near the live edge, and do not let the buffer grow without end
 function trim(v, sb) {
@@ -671,12 +705,13 @@ function trim(v, sb) {
   if (v.paused) v.play().catch(function () {});
   if (end - start > 30 && !sb.updating) { try { sb.remove(start, end - 15); } catch (e) { /* later */ } }
 }
-function toStills(gen) {
+function toStills(gen, noRetry) {
   if (!S.live || S.live.gen !== gen) return;
   closeStream();
   badge(L.stills, false);
   $('live').classList.remove('playing');
   stills(gen);
+  if (noRetry) return;
   // the video is tried again a few times: the TV's decoder may still have been busy with what was playing before
   var l = S.live;
   l.tries = (l.tries || 0) + 1;
@@ -791,6 +826,10 @@ function openForm(id, msg, bad) {
 function closeSetup() {
   stopEdit();
   $('setup').classList.remove('on'); S.layer = 'main'; S.form = null;
+  if (S.failedCam) {
+    S.failedCam = null;
+    return setFocus(S.returnFocus && S.returnFocus.isConnected ? S.returnFocus : firstOf(S.page));
+  }
   setFocus(S.focus && S.focus.isConnected && !S.focus.closest('#panel') ? S.focus : firstOf(S.page));
   if (!S.focus || S.focus.closest('#panel')) setFocus(firstOf(S.page));
 }
@@ -889,6 +928,14 @@ function act(el) {
   if (a === 'save') return test(true);
   if (a === 'del') return removeServer();
   if (a === 'cancel') return S.cfg.servers.length ? openServers() : null;
+  if (a === 'retryLive' && S.failedCam) {
+    var key = liveKey(S.failedCam);
+    markDisabled(S.failedCam, false);
+    closeSetup();
+    var idx = S.cams.findIndex(function (cam) { return liveKey(cam) === key; });
+    if (idx >= 0) return openLive(idx);
+    return;
+  }
   if (a === 'close') return closeSetup();
 }
 function isBack(k) { return k === K.BACK || k === K.ESC; }

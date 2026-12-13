@@ -184,3 +184,18 @@ h2 small{font-family:'Manrope',sans-serif;font-size:22px;color:#8893a7;margin-le
 /* the name and the clock sit on glass: the cameras print their own text in those corners */
 #lname,#lclock{padding:4px 24px 8px;border-radius:20px;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
 #lbadge{margin-top:14px}
+/* Layout fallback for Samsung Tizen browsers without inset or aspect-ratio. */
+@supports not (inset: 0) {
+  #bg, .page, .cam img, #tlhours, #tlmarks, #live, #live img, #live video, #setup {
+    top: 0; right: 0; bottom: 0; left: 0;
+  }
+}
+@supports not (aspect-ratio: 16/9) {
+  .card .th img { position: absolute; top: 0; left: 0; }
+  .cam::before, .card .th::before { content: ""; display: block; padding-top: 56.25%; }
+}
+
+.cam .disabledLabel{display:none}
+.cam.disabled img.on{opacity:.35}
+.cam.disabled .disabledLabel{display:block;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  padding:10px 22px;border-radius:12px;color:#fff;background:#581c1c;font-size:26px;font-weight:600}
