@@ -21,6 +21,11 @@ one. The video is go2rtc's MSE stream, which Frigate already serves: H.264 and, 
 it starts, and whenever it cannot, the app shows a fresh picture twice a second and says so in the corner, and tries
 the video again a few times.
 
+If the TV reports a video decoding error, the player falls back to pictures. Back on Live, the camera stays in
+its usual position with a Disabled badge. Select it to see what happened. **Try again** clears the badge and
+retries that stream. **Close** returns to the grid. This choice is saved on this TV for each server, camera and
+stream. Network interruptions do not disable a camera. Recordings remain available.
+
 **Events** lists Frigate's reviews of the last seven days, newest first, with their thumbnail, camera, time and what
 was seen: all of them, the alerts only or the detections only, and how many came in the last 24 hours. OK plays the recording. A red dot on
 the rail means there are alerts nobody has marked as reviewed in Frigate.
