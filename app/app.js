@@ -107,14 +107,16 @@ function prettify(n) { return String(n).replace(/[_-]+/g, ' ').replace(/\b\w/g, 
 // ---------- pictures: plain <img> without a login; with one, fetched with the cookie and shown as blobs ----------
 function picture(img, s, path, done) {
   done = done || function () {};
+  img.want = path;   // an answer that comes after another picture was asked for is not shown
   if (!s.user) {
     var im = new Image();
-    im.onload = function () { img.src = im.src; img.classList.add('on'); done(true); };
+    im.onload = function () { if (img.want !== path) return done(false); img.src = im.src; img.classList.add('on'); done(true); };
     im.onerror = function () { done(false); };
     im.src = s.url + path;
     return;
   }
   get(s, path).then(function (r) { if (!r.ok) throw new Error(r.status); return r.blob(); }).then(function (b) {
+    if (img.want !== path || !img.isConnected) return done(false);
     var old = img.dataset.blob, u = URL.createObjectURL(b);
     img.onload = function () { if (old) URL.revokeObjectURL(old); };
     img.src = u; img.dataset.blob = u; img.classList.add('on'); done(true);
