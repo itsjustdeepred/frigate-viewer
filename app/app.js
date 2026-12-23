@@ -147,8 +147,10 @@ setInterval(function () {
     var st = S.srv[s.id];
     if (!st || st.busy) return;
     if (!st.cams) return connectOne(s.id);
-    get(s, '/api/version').then(function (r) { if (st.online !== r.ok) { st.online = r.ok; paintStatus(); paintChips(); } },
-      function () { if (st.online) { st.online = false; paintStatus(); paintChips(); } });
+    get(s, '/api/version').then(function (r) {
+      if (r.status === 401 && s.user && st.err !== 'errAuth') return connectOne(s.id);   // the session ended (a day, in Frigate): log in again
+      if (st.online !== r.ok) { st.online = r.ok; paintStatus(); paintChips(); }
+    }, function () { if (st.online) { st.online = false; paintStatus(); paintChips(); } });
   });
 }, 20000);
 // a server came, went or changed: the cameras of the view, the top bar, the page
