@@ -122,6 +122,8 @@ function picture(img, s, path, done) {
     img.src = u; img.dataset.blob = u; img.classList.add('on'); done(true);
   }).catch(function () { done(false); });
 }
+// the blobs of pictures about to leave the page (a login's pictures are blobs, and one kept is never freed)
+function drop(el) { Array.prototype.forEach.call(el.querySelectorAll('img[data-blob]'), function (i) { URL.revokeObjectURL(i.dataset.blob); }); el.innerHTML = ''; }
 function snapPath(cam, h) { return '/api/' + encodeURIComponent(cam.name) + '/latest.jpg?h=' + h + '&t=' + Date.now(); }
 function base(path) { return String(path || '').split('/').pop(); }
 
@@ -253,6 +255,7 @@ function buildGrid() {
   var sig = html.replace(/<small>.*?<\/small>/g, '');
   if (g.dataset.sig === sig && S.tiles) { g.querySelectorAll('h2 small').forEach(function (sm, k) { var m = html.match(/<small>(.*?)<\/small>/g); if (m && m[k]) sm.innerHTML = m[k].slice(7, -8); }); return; }
   g.dataset.sig = sig;
+  drop(g);
   g.innerHTML = html;
   css(g);
   S.tiles = Array.prototype.map.call(g.querySelectorAll('.cam'), function (el) {
@@ -305,6 +308,7 @@ function card(c) {
 // puts the cards in a list, keeping the focus on the same one when it is still there
 function fill(list, cards, empty) {
   var was = S.focus && S.focus.classList.contains('card') && list.contains(S.focus) ? S.focus.dataset.k : null;
+  drop(list);
   if (!cards.length) { list.innerHTML = '<div class="none">' + esc(empty || L.noneHere) + '</div>'; if (was) setFocus(firstOf(S.page)); return; }
   list.innerHTML = cards.map(card).join('');
   var els = list.querySelectorAll('.card');
@@ -400,7 +404,7 @@ function buildSearch() {
   var sem = liveServers().some(function (s) { return S.srv[s.id].semantic; });
   $('qfield').classList.toggle('hide', !sem);
   buildObjs();
-  if (!S.search.label && !S.search.query) { $('srinfo').textContent = sem ? L.searchHelp : L.searchHelpObj; $('srlist').innerHTML = ''; }
+  if (!S.search.label && !S.search.query) { $('srinfo').textContent = sem ? L.searchHelp : L.searchHelpObj; drop($('srlist')); }
 }
 function buildObjs() {
   var all = [];
@@ -442,7 +446,7 @@ function tlCam() {
 }
 function buildTimeline() {
   var cam = tlCam();
-  if (!cam) { $('tlcams').innerHTML = ''; $('tldays').innerHTML = ''; $('tlbar').classList.add('hide'); $('tlticks').innerHTML = ''; $('tllist').innerHTML = ''; $('tlinfo').textContent = L.noTimeline; return; }
+  if (!cam) { $('tlcams').innerHTML = ''; $('tldays').innerHTML = ''; $('tlbar').classList.add('hide'); $('tlticks').innerHTML = ''; drop($('tllist')); $('tlinfo').textContent = L.noTimeline; return; }
   $('tlbar').classList.remove('hide');
   var key = cam.srv + '|' + cam.name;
   tabs($('tlcams'), tlCams().map(function (c) { return [c.srv + '|' + c.name, c.label + (many() ? ' · ' + srvName(server(c.srv)) : '')]; }), key, 'f');
@@ -458,7 +462,7 @@ function buildTimeline() {
 function loadTimeline(cam) {
   var s = server(cam.srv), d0 = dayStart(S.tl.day), d1 = d0 + 86400, want = cam.srv + '|' + cam.name + '/' + S.tl.day;
   S.tl.loaded = want; S.tl.d0 = d0; S.tl.at = Date.now(); S.tl.reviews = []; S.tl.hours = {};
-  $('tlinfo').textContent = L.loading; $('tlmarks').innerHTML = ''; $('tlhours').innerHTML = ''; $('tllist').innerHTML = '';
+  $('tlinfo').textContent = L.loading; $('tlmarks').innerHTML = ''; $('tlhours').innerHTML = ''; drop($('tllist'));
   var tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { /* the server's own zone */ }
   var day = new Date(d0 * 1000), dayKey = day.getFullYear() + '-' + pad(day.getMonth() + 1) + '-' + pad(day.getDate());
   Promise.all([
@@ -647,7 +651,7 @@ function mse(gen) {
       try { if (v.currentTime - from > 3) sb.remove(from, v.currentTime - 2); else queue.shift(); } catch (x) { queue.shift(); }
     }
   }
-  v.src = URL.createObjectURL(ms);
+  v.src = S.live.url = URL.createObjectURL(ms);
   ms.addEventListener('sourceopen', function () {
     if (!S.live || S.live.gen !== gen) return;
     try { ws = new WebSocket(S.live.srv.url.replace(/^http/i, 'ws') + '/live/mse/api/ws?src=' + encodeURIComponent(S.live.cam.stream)); } catch (e) { return toStills(gen); }
@@ -708,6 +712,7 @@ function closeStream() {
   if (!l) return;
   if (l.ws) { l.ws.onclose = null; try { l.ws.close(); } catch (e) { /* closed */ } l.ws = null; }
   if (l.ms) { try { if (l.ms.readyState === 'open') l.ms.endOfStream(); } catch (e) { /* ended */ } l.ms = null; }
+  if (l.url) { URL.revokeObjectURL(l.url); l.url = null; }
   v.onplaying = null; v.onerror = null; v.onwaiting = null;
   v.pause(); v.removeAttribute('src'); v.load();
 }
