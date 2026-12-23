@@ -621,11 +621,13 @@ function openLive(i) {
 function badge(text, live) { $('lbadge').textContent = text; $('lbadge').className = live ? 'live' : ''; }
 // pictures every half second until the video plays, or for good when it cannot
 function stills(gen) {
-  if (!S.live || S.live.gen !== gen || S.live.clip) return;
+  var l = S.live;
+  if (!l || l.gen !== gen || l.clip || l.asking) return;
   if ($('live').classList.contains('playing')) return;
-  picture($('limg'), S.live.srv, snapPath(S.live.cam, 1080), function (ok) {
+  l.asking = true;   // one round at a time: every failed try of the video comes back here
+  picture($('limg'), l.srv, snapPath(l.cam, 1080), function (ok) {
     if (ok) $('live').classList.remove('waiting');
-    setTimeout(function () { stills(gen); }, 500);
+    setTimeout(function () { l.asking = false; stills(gen); }, 500);
   });
 }
 function mse(gen) {
