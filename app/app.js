@@ -635,6 +635,14 @@ function mse(gen) {
   if (!list) return toStills(gen);
   var v = $('lvid'), ms = new MediaSource(), ws, sb = null, queue = [], att = S.live.att = (S.live.att || 0) + 1;
   S.live.ms = ms;
+  // the next piece into the buffer; when it is full (a TV gives it little room) the seconds already seen go first
+  function feed() {
+    if (sb.updating || !queue.length) return;
+    try { sb.appendBuffer(queue[0]); queue.shift(); } catch (e) {
+      var from = v.buffered.length ? v.buffered.start(0) : 0;
+      try { if (v.currentTime - from > 3) sb.remove(from, v.currentTime - 2); else queue.shift(); } catch (x) { queue.shift(); }
+    }
+  }
   v.src = URL.createObjectURL(ms);
   ms.addEventListener('sourceopen', function () {
     if (!S.live || S.live.gen !== gen) return;
@@ -649,16 +657,13 @@ function mse(gen) {
         var msg; try { msg = JSON.parse(m.data); } catch (e) { return; }
         if (msg.type === 'mse') {
           try { sb = ms.addSourceBuffer(msg.value); sb.mode = 'segments'; } catch (e) { return toStills(gen); }
-          sb.addEventListener('updateend', function () {
-            if (!sb.updating && queue.length) { try { sb.appendBuffer(queue.shift()); } catch (e) { /* skipped */ } return; }
-            trim(v, sb);
-          });
+          sb.addEventListener('updateend', function () { if (queue.length) feed(); else trim(v, sb); });
         } else if (msg.type === 'error') toStills(gen);
         return;
       }
       if (!sb) return;
-      if (sb.updating || queue.length) { queue.push(m.data); if (queue.length > 60) queue.shift(); }
-      else { try { sb.appendBuffer(m.data); } catch (e) { queue.push(m.data); } }
+      queue.push(m.data); if (queue.length > 60) queue.shift();
+      feed();
     };
     ws.onclose = function () { if (S.live && S.live.gen === gen && !S.live.clip) toStills(gen); };
   });
