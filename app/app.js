@@ -644,6 +644,7 @@ function mse(gen) {
     ws.onopen = function () { ws.send(JSON.stringify({ type: 'mse', value: list })); };
     ws.onmessage = function (m) {
       if (!S.live || S.live.gen !== gen) return;
+      S.live.heard = Date.now();
       if (typeof m.data === 'string') {
         var msg; try { msg = JSON.parse(m.data); } catch (e) { return; }
         if (msg.type === 'mse') {
@@ -665,6 +666,15 @@ function mse(gen) {
   v.play().catch(function () { /* starts when the first data comes */ });
   setTimeout(function () { if (S.live && S.live.gen === gen && S.live.att === att && !$('live').classList.contains('playing')) toStills(gen); }, 8000);
 }
+// The connection can die without closing (the Wi-Fi gone, the camera off): with nothing new for ten seconds the picture on
+// screen is old, so it ends as a close would. A video that has played for a minute gets its tries back.
+setInterval(function () {
+  var l = S.live;
+  if (!l || !l.ws || !$('live').classList.contains('playing')) { if (l) l.good = 0; return; }
+  if (Date.now() - l.heard > 10000) return toStills(l.gen);
+  l.good = (l.good || 0) + 1;
+  if (l.good === 30) l.tries = 0;
+}, 2000);
 // stay near the live edge, and do not let the buffer grow without end
 function trim(v, sb) {
   if (!v.buffered.length || (S.live && S.live.clip)) return;
